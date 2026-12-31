@@ -1,4 +1,4 @@
-﻿const $ = (selector) => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 const menu = $(".menu");
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
@@ -17,22 +17,28 @@ document.addEventListener("keydown", (e) => {
 
 const cards = [...document.querySelectorAll("[data-video]")];
 const cover = $(".cover");
-const first = { src: cover.src, srcset: cover.srcset, alt: cover.alt };
+const first = {
+  badge: "Studio concept",
+  src: cover.src,
+  srcset: cover.srcset,
+  alt: cover.alt,
+};
 const shots = [
   first,
-  ...cards
-    .filter((_, i) => i !== 2)
-    .map((card) => ({
-      src: card.querySelector("img").src,
-      srcset: "",
-      alt: card.querySelector("h3").textContent + " concept",
-    })),
+  ...cards.slice(1).map((card) => ({
+    badge: card.querySelector(".badge").textContent,
+    src: card.querySelector("img").src,
+    srcset: "",
+    alt: card.querySelector("h3").textContent + " concept",
+  })),
 ];
 let current = 0;
 document.querySelectorAll(".controls button").forEach((button, i) => {
   button.onclick = () => {
     current = (current + (i ? 1 : -1) + shots.length) % shots.length;
-    Object.assign(cover, shots[current]);
+    const { badge, ...shot } = shots[current];
+    Object.assign(cover, shot);
+    $(".finder .badge").textContent = badge;
     cover.classList.remove("switch");
     void cover.offsetWidth;
     cover.classList.add("switch");
@@ -43,14 +49,26 @@ document.querySelectorAll(".controls button").forEach((button, i) => {
 const player = $("#player");
 for (const card of cards) {
   const id = card.dataset.video;
-  if (!/^[\w-]{11}$/.test(id)) continue;
+  const youtube = /^[\w-]{11}$/.test(id);
+  if (!youtube && !card.dataset.file) continue;
   const button = document.createElement("button");
   const title = card.querySelector("h3").textContent;
   button.className = "play";
-  button.textContent = "▶ Play";
+  button.innerHTML = "<span>▶ Play</span>";
   button.setAttribute("aria-label", "Play " + title);
   card.querySelector(".status").replaceWith(button);
   button.onclick = () => {
+    if (!youtube) {
+      const clip = document.createElement("video");
+      clip.src = card.dataset.file;
+      clip.controls = true;
+      clip.playsInline = true;
+      clip.setAttribute("aria-label", title);
+      player.append(clip);
+      player.showModal();
+      clip.play().catch(() => {});
+      return;
+    }
     const video = document.createElement("iframe");
     video.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
     video.title = title;
@@ -60,7 +78,7 @@ for (const card of cards) {
     player.showModal();
   };
 }
-player.onclose = () => player.querySelector("iframe")?.remove();
+player.onclose = () => player.querySelector("iframe, video")?.remove();
 document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.querySelector(".close").onclick = () => dialog.close();
   dialog.onclick = (e) => {
@@ -82,7 +100,7 @@ $("form").onsubmit = (e) => {
   const message = [
     "Hi Hamza,",
     "",
-    "I’d love a free sample idea for " + data.get("product").trim(),
+    "I’d love a free sample idea for " + data.get("project").trim(),
     audience ? "Audience: " + audience : "",
     "",
     "Thanks!",

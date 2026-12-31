@@ -724,3 +724,40 @@ main {
     width: 25px;
   }
 }
+#player:has(video) {
+  width: min(94vw, 48vh);
+  max-height: 96vh;
+}
+video {
+  width: 100%;
+  display: block;
+  max-height: 80vh;
+  background: black;
+}
+.play span {
+  position: absolute;
+  bottom: 70px;
+  right: 15px;
+  background: #111e;
+  color: white;
+  border-radius: 30px;
+  padding: 12px 20px;
+}
+.play:hover span {
+  background: var(--orange);
+  color: black;
+  text-shadow: none;
+}
+@media (max-width: 760px) {
+  h1 {
+    font-size: min(14.6vw, 92px);
+  }
+  .label {
+    letter-spacing: 1px;
+  }
+}
+@media (min-width: 761px) {
+  h1 {
+    font-size: min(6.75vw, 102px);
+  }
+}
